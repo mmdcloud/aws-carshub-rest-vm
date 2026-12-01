@@ -33,7 +33,7 @@ module "carshub_db" {
   storage_encrypted     = true
 
   engine                     = "mysql"
-  engine_version             = "8.0.40"
+  engine_version             = "8.4"
   instance_class             = "db.r6g.large"
   auto_minor_version_upgrade = true
 
@@ -65,7 +65,7 @@ module "carshub_db" {
   monitoring_role_arn                   = aws_iam_role.rds_monitoring_role.arn
 
   parameter_group_name   = "carshub-db-pg-${var.env}-${var.region}"
-  parameter_group_family = "mysql8.0"
+  parameter_group_family = "mysql8.4"
   parameters = [
     {
       name  = "max_connections"

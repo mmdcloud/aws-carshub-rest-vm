@@ -7,11 +7,12 @@ resource "aws_s3_bucket" "bucket" {
 
 # Creating object
 resource "aws_s3_object" "object" {
-  count   = length(var.objects)
-  bucket  = aws_s3_bucket.bucket.id
-  source  = var.objects[count.index].source != "" ? var.objects[count.index].source : null
-  content = var.objects[count.index].source == "" ? "" : null
-  key     = var.objects[count.index].key
+  count      = length(var.objects)
+  bucket     = aws_s3_bucket.bucket.id
+  source     = var.objects[count.index].source != "" ? var.objects[count.index].source : null
+  content    = var.objects[count.index].source == "" ? "" : null
+  key        = var.objects[count.index].key
+  depends_on = [aws_s3_bucket_versioning.versioning]
 }
 
 # Bucket versioning configuration
@@ -24,6 +25,7 @@ resource "aws_s3_bucket_versioning" "versioning" {
 
 # Bucket cors configuration
 resource "aws_s3_bucket_cors_configuration" "cors" {
+  count  = length(var.cors) > 0 ? 1 : 0
   bucket = aws_s3_bucket.bucket.id
   dynamic "cors_rule" {
     for_each = var.cors

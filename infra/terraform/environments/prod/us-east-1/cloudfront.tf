@@ -13,7 +13,7 @@ module "carshub_media_cloudfront_distribution" {
   origin = [
     {
       origin_id           = "carshub-media-bucket-${var.env}-${var.region}"
-      domain_name         = "carshub-media-bucket-${var.env}-${var.region}.s3.${var.region}.amazonaws.com"
+      domain_name         = "${local.media_bucket_name}.s3.${var.region}.amazonaws.com"
       connection_attempts = 3
       connection_timeout  = 10
     },

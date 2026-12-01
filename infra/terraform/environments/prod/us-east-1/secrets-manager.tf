@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------------------
 module "carshub_db_credentials" {
   source                  = "../../../modules/secrets-manager"
-  name                    = "carshub-rds-secrets-${var.env}-${var.region}"
+  name                    = "carshub-rds-secrets-${var.env}-${var.region}-${random_id.id.hex}"
   description             = "Secret for storing RDS credentials"
   recovery_window_in_days = 7
   secret_string = jsonencode({
@@ -17,7 +17,7 @@ module "carshub_db_credentials" {
     }
   ]
   tags = {
-    Name        = "carshub-rds-secrets-${var.env}-${var.region}"
+    Name        = "carshub-rds-secrets-${var.env}-${var.region}-${random_id.id.hex}"
     Environment = var.env
     Project     = var.project
   }

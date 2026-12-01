@@ -7,9 +7,9 @@ output "job_id" {
 }
 
 output "signed_object_key" {
-  value = "${aws_signer_signing_job.build_signing_job.job_id}.zip"
+  value = aws_signer_signing_job.build_signing_job.signed_object[0].s3[0].key
 }
 
 output "destination_bucket" {
-  value = var.s3_bucket_destination
+  value = aws_signer_signing_job.build_signing_job.signed_object[0].s3[0].bucket
 }
