@@ -41,11 +41,11 @@ module "carshub_media_bucket" {
         },
         "Action" : "s3:GetObject",
         "Resource" : "arn:aws:s3:::${local.media_bucket_name}/*",
-        "Condition" : {
-          "StringEquals" : {
-            "AWS:SourceArn" : module.carshub_media_cloudfront_distribution.arn
-          }
-        }
+        # "Condition" : {
+        #   "StringEquals" : {
+        #     "AWS:SourceArn" : module.carshub_media_cloudfront_distribution.arn
+        #   }
+        # }
       }
     ]
   })

@@ -22,7 +22,6 @@ cd /home/ubuntu/nodeapp/
 # Setting up env variables
 cat > .env <<EOL
 BASE_URL=${BASE_URL}
-CDN_URL=${CDN_URL}
 EOL
 # Copying Nginx config
 cp scripts/default /etc/nginx/sites-available/

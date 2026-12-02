@@ -89,7 +89,7 @@ module "carshub_frontend_launch_template" {
   ]
   user_data = base64encode(templatefile("${path.module}/../../../scripts/user_data_frontend.sh", {
     BASE_URL = "http://${module.carshub_backend_lb.dns_name}"
-    CDN_URL  = module.carshub_media_cloudfront_distribution.domain_name
+    # CDN_URL  = module.carshub_media_cloudfront_distribution.domain_name
   }))
 }
 
