@@ -70,20 +70,20 @@ module "carshub_backend_lb_sg" {
   vpc_id = module.carshub_vpc.vpc_id
   ingress_rules = [
     {
-      description     = "HTTP Backend Traffic from Frontend ASG"
+      description     = "HTTP Backend Traffic"
       from_port       = 80
       to_port         = 80
       protocol        = "tcp"
-      security_groups = [module.carshub_asg_frontend_sg.id]
-      cidr_blocks     = []
+      security_groups = []
+      cidr_blocks     = ["0.0.0.0/0"]
     },
     {
-      description     = "HTTPS Backend Traffic from Frontend ASG"
+      description     = "HTTPS Backend Traffic"
       from_port       = 443
       to_port         = 443
       protocol        = "tcp"
-      security_groups = [module.carshub_asg_frontend_sg.id]
-      cidr_blocks     = []
+      security_groups = []
+      cidr_blocks     = ["0.0.0.0/0"]
     }
   ]
   egress_rules = [

@@ -13,3 +13,6 @@ infra/terraform/environments/staging/us-east-1/terraform.tfstate*
 infra/terraform/environments/staging/us-east-1/.terraform*
 infra/terraform/environments/staging/us-west-2/terraform.tfstate*
 infra/terraform/environments/staging/us-west-2/.terraform*
+
+__pycache__/
+*.py[cod]

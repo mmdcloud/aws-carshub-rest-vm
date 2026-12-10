@@ -49,7 +49,7 @@ module "carshub_media_bucket" {
       }
     ]
   })
-  force_destroy = false
+  force_destroy = true
   bucket_notification = {
     queue = [
       {
@@ -78,7 +78,7 @@ module "carshub_media_update_function_code" {
   bucket_policy      = ""
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
     Name        = local.lambda_code_bucket_name
     Environment = var.env
@@ -124,7 +124,7 @@ module "carshub_frontend_lb_logs" {
   })
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
     Name        = local.frontend_lb_logs_bucket_name
     Environment = var.env
@@ -170,7 +170,7 @@ module "carshub_backend_lb_logs" {
   })
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
     Name        = local.backend_lb_logs_bucket_name
     Environment = var.env

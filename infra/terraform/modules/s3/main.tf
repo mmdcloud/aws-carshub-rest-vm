@@ -11,6 +11,7 @@ resource "aws_s3_object" "object" {
   bucket     = aws_s3_bucket.bucket.id
   source     = var.objects[count.index].source != "" ? var.objects[count.index].source : null
   content    = var.objects[count.index].source == "" ? "" : null
+  etag       = var.objects[count.index].source != "" ? filemd5(var.objects[count.index].source) : null
   key        = var.objects[count.index].key
   depends_on = [aws_s3_bucket_versioning.versioning]
 }

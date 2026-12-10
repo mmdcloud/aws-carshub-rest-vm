@@ -37,7 +37,7 @@ module "carshub_db" {
   instance_class             = "db.r6g.large"
   auto_minor_version_upgrade = true
 
-  deletion_protection = true
+  deletion_protection = false
 
   multi_az = true
 

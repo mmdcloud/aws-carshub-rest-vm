@@ -1,24 +1,36 @@
 #! /bin/bash
 set -e
 exec > /var/log/user-data.log 2>&1
+
+export DEBIAN_FRONTEND=noninteractive
+export HOME=/root
+
 sudo apt-get update -y
-sudo apt-get upgrade -y
-# Installing Nginx, jq, awscli
-sudo apt-get install -y nginx jq awscli
+# Installing Nginx, jq, unzip, curl
+sudo apt-get install -y nginx jq unzip curl
+# Installing AWS CLI v2 (awscli apt package is unavailable on Ubuntu 24.04)
+if ! command -v aws >/dev/null 2>&1; then
+  curl -sL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
+  unzip -q /tmp/awscliv2.zip -d /tmp
+  sudo /tmp/aws/install
+  rm -rf /tmp/aws /tmp/awscliv2.zip
+fi
+
 # Installing Node.js
-curl -sL https://deb.nodesource.com/setup_20.x -o nodesource_setup.sh
-sudo bash nodesource_setup.sh
-sudo apt install nodejs -y
-# Installing PM2
-sudo npm i -g pm2
-# Installing Nest CLI
-sudo npm install -g @nestjs/cli
+curl -sL https://deb.nodesource.com/setup_20.x -o /tmp/nodesource_setup.sh
+sudo bash /tmp/nodesource_setup.sh
+sudo apt-get install -y nodejs
+rm -f /tmp/nodesource_setup.sh
+
+# Installing PM2 & Nest CLI
+sudo npm i -g pm2 @nestjs/cli
+
+mkdir -p /home/ubuntu/nodeapp
 cd /home/ubuntu
-mkdir -p nodeapp
+rm -rf /home/ubuntu/carshub-rest
 # Checking out from Version Control
 git clone https://github.com/mmdcloud/carshub-rest
-cd carshub-rest/src/backend/api
-cp -r . /home/ubuntu/nodeapp/
+cp -r /home/ubuntu/carshub-rest/src/backend/api/. /home/ubuntu/nodeapp/
 cd /home/ubuntu/nodeapp/
 
 # Retrieve database credentials dynamically from Secrets Manager if SECRET_NAME is provided
@@ -26,13 +38,16 @@ DB_USER="${UN}"
 DB_PASSWORD="${CREDS}"
 
 if [ -n "${SECRET_NAME}" ]; then
-  SECRET_PAYLOAD=$(aws secretsmanager get-secret-value --secret-id "${SECRET_NAME}" --region "${REGION}" --query SecretString --output text 2>/dev/null || echo "")
-  if [ -n "$SECRET_PAYLOAD" ]; then
-    RESOLVED_USER=$(echo "$SECRET_PAYLOAD" | jq -r '.username // empty')
-    RESOLVED_PASS=$(echo "$SECRET_PAYLOAD" | jq -r '.password // empty')
-    [ -n "$RESOLVED_USER" ] && DB_USER="$RESOLVED_USER"
-    [ -n "$RESOLVED_PASS" ] && DB_PASSWORD="$RESOLVED_PASS"
-  fi
+  SECRET_PAYLOAD=$(aws secretsmanager get-secret-value --secret-id "${SECRET_NAME}" --region "${REGION}" --query SecretString --output text)
+  RESOLVED_USER=$(echo "$SECRET_PAYLOAD" | jq -r '.username // empty')
+  RESOLVED_PASS=$(echo "$SECRET_PAYLOAD" | jq -r '.password // empty')
+  [ -n "$RESOLVED_USER" ] && DB_USER="$RESOLVED_USER"
+  [ -n "$RESOLVED_PASS" ] && DB_PASSWORD="$RESOLVED_PASS"
+fi
+
+if [ -z "$DB_USER" ] || [ -z "$DB_PASSWORD" ]; then
+  echo "ERROR: Database credentials could not be resolved" >&2
+  exit 1
 fi
 
 cat > src/database.providers.ts <<EOL
@@ -56,7 +71,7 @@ export const databaseProviders = [
                 host: "${DB_PATH}",
                 port: 3306,
                 username: "$DB_USER",
-                password: "$DB_PASSWORD",                
+                password: "$DB_PASSWORD",
                 database: '${DB_NAME}',
             });
             sequelize.addModels([
@@ -73,13 +88,16 @@ export const databaseProviders = [
 
 EOL
 
-# Copying Nginx config
-cp scripts/default /etc/nginx/sites-available/
-# Installing dependencies
-sudo npm i
+# Copying and enabling Nginx config
+sudo cp -f scripts/default /etc/nginx/sites-available/default
+sudo ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
+sudo nginx -t
 
-# Building the project
+# Installing dependencies & building NestJS app
+sudo npm i
 sudo npm run build
-# Starting PM2 app
-pm2 start dist/main.js
-sudo service nginx restart
+
+# Starting PM2 app & restarting Nginx
+pm2 delete carshub-backend >/dev/null 2>&1 || true
+pm2 start dist/main.js --name carshub-backend
+sudo systemctl restart nginx
