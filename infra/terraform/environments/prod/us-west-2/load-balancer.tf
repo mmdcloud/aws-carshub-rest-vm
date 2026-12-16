@@ -8,7 +8,7 @@ module "carshub_frontend_lb" {
   load_balancer_type         = "application"
   vpc_id                     = module.carshub_vpc.vpc_id
   subnets                    = module.carshub_vpc.public_subnets
-  enable_deletion_protection = true
+  enable_deletion_protection = false
   drop_invalid_header_fields = true
   ip_address_type            = "ipv4"
   internal                   = false
@@ -57,11 +57,11 @@ module "carshub_backend_lb" {
   name                       = "backend-lb-${var.env}-${var.region}"
   load_balancer_type         = "application"
   vpc_id                     = module.carshub_vpc.vpc_id
-  subnets                    = module.carshub_vpc.private_subnets
-  enable_deletion_protection = true
+  subnets                    = module.carshub_vpc.public_subnets
+  enable_deletion_protection = false
   drop_invalid_header_fields = true
   ip_address_type            = "ipv4"
-  internal                   = true
+  internal                   = false
   security_groups = [
     module.carshub_backend_lb_sg.id
   ]

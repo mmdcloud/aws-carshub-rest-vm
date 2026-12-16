@@ -89,7 +89,7 @@ module "carshub_frontend_launch_template" {
   ]
   user_data = base64encode(templatefile("${path.module}/../../../scripts/user_data_frontend.sh", {
     BASE_URL = "http://${module.carshub_backend_lb.dns_name}"
-    CDN_URL  = module.carshub_media_cloudfront_distribution.domain_name
+    CDN_URL  = "${local.media_bucket_name}.s3.${var.region}.amazonaws.com"
   }))
 }
 
@@ -125,9 +125,9 @@ module "carshub_backend_launch_template" {
 module "carshub_frontend_asg" {
   source                    = "../../../modules/auto_scaling_group"
   name                      = "carshub_frontend_asg_${var.env}"
-  min_size                  = 3
-  max_size                  = 50
-  desired_capacity          = 3
+  min_size                  = 1
+  max_size                  = 2
+  desired_capacity          = 1
   health_check_grace_period = 600
   health_check_type         = "ELB"
   force_delete              = false
@@ -153,9 +153,9 @@ resource "aws_autoscaling_policy" "carshub_frontend_asg_cpu_policy" {
 module "carshub_backend_asg" {
   source                    = "../../../modules/auto_scaling_group"
   name                      = "carshub_backend_asg_${var.env}"
-  min_size                  = 3
-  max_size                  = 50
-  desired_capacity          = 3
+  min_size                  = 1
+  max_size                  = 2
+  desired_capacity          = 1
   health_check_grace_period = 600
   health_check_type         = "ELB"
   force_delete              = false

@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------------------
 module "carshub_media_bucket" {
   source      = "../../../modules/s3"
-  bucket_name = "carshub-media-bucket-${var.env}-${var.region}"
+  bucket_name = local.media_bucket_name
   objects = [
     {
       key    = "images/"
@@ -40,16 +40,16 @@ module "carshub_media_bucket" {
           "Service" : "cloudfront.amazonaws.com"
         },
         "Action" : "s3:GetObject",
-        "Resource" : "arn:aws:s3:::carshub-media-bucket-${var.env}-${var.region}/*",
-        "Condition" : {
-          "StringEquals" : {
-            "AWS:SourceArn" : module.carshub_media_cloudfront_distribution.arn
-          }
-        }
+        "Resource" : "arn:aws:s3:::${local.media_bucket_name}/*",
+        # "Condition" : {
+        #   "StringEquals" : {
+        #     "AWS:SourceArn" : module.carshub_media_cloudfront_distribution.arn
+        #   }
+        # }
       }
     ]
   })
-  force_destroy = false
+  force_destroy = true
   bucket_notification = {
     queue = [
       {
@@ -60,7 +60,7 @@ module "carshub_media_bucket" {
     lambda_function = []
   }
   tags = {
-    Name        = "carshub-media-bucket-${var.env}-${var.region}"
+    Name        = local.media_bucket_name
     Environment = var.env
     Project     = var.project
   }
@@ -68,7 +68,7 @@ module "carshub_media_bucket" {
 
 module "carshub_media_update_function_code" {
   source      = "../../../modules/s3"
-  bucket_name = "carshub-media-updatefunctioncode${var.env}-${var.region}"
+  bucket_name = local.lambda_code_bucket_name
   objects = [
     {
       key    = "lambda.zip"
@@ -78,9 +78,9 @@ module "carshub_media_update_function_code" {
   bucket_policy      = ""
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
-    Name        = "carshub-media-updatefunctioncode${var.env}-${var.region}"
+    Name        = local.lambda_code_bucket_name
     Environment = var.env
     Project     = var.project
   }
@@ -88,7 +88,7 @@ module "carshub_media_update_function_code" {
 
 module "carshub_frontend_lb_logs" {
   source      = "../../../modules/s3"
-  bucket_name = "carshub-frontend-lb-logs-${var.env}-${var.region}"
+  bucket_name = local.frontend_lb_logs_bucket_name
   objects     = []
   bucket_policy = jsonencode({
     Version = "2012-10-17"
@@ -100,7 +100,7 @@ module "carshub_frontend_lb_logs" {
           Service = "logging.s3.amazonaws.com"
         }
         Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::carshub-frontend-lb-logs-${var.env}-${var.region}/*"
+        Resource = "arn:aws:s3:::${local.frontend_lb_logs_bucket_name}/*"
       },
       {
         Sid    = "AWSLogDeliveryAclCheck"
@@ -109,7 +109,7 @@ module "carshub_frontend_lb_logs" {
           Service = "logging.s3.amazonaws.com"
         }
         Action   = "s3:GetBucketAcl"
-        Resource = "arn:aws:s3:::carshub-frontend-lb-logs-${var.env}-${var.region}"
+        Resource = "arn:aws:s3:::${local.frontend_lb_logs_bucket_name}"
       },
       {
         Sid    = "AWSELBAccountWrite"
@@ -118,15 +118,15 @@ module "carshub_frontend_lb_logs" {
           AWS = "arn:aws:iam::${data.aws_elb_service_account.main.id}:root"
         }
         Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::carshub-frontend-lb-logs-${var.env}-${var.region}/*"
+        Resource = "arn:aws:s3:::${local.frontend_lb_logs_bucket_name}/*"
       }
     ]
   })
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
-    Name        = "carshub-frontend-lb-logs-${var.env}-${var.region}"
+    Name        = local.frontend_lb_logs_bucket_name
     Environment = var.env
     Project     = var.project
   }
@@ -134,7 +134,7 @@ module "carshub_frontend_lb_logs" {
 
 module "carshub_backend_lb_logs" {
   source      = "../../../modules/s3"
-  bucket_name = "carshub-backend-lb-logs-${var.env}-${var.region}"
+  bucket_name = local.backend_lb_logs_bucket_name
   objects     = []
   bucket_policy = jsonencode({
     Version = "2012-10-17"
@@ -146,7 +146,7 @@ module "carshub_backend_lb_logs" {
           Service = "logging.s3.amazonaws.com"
         }
         Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::carshub-backend-lb-logs-${var.env}-${var.region}/*"
+        Resource = "arn:aws:s3:::${local.backend_lb_logs_bucket_name}/*"
       },
       {
         Sid    = "AWSLogDeliveryAclCheck"
@@ -155,7 +155,7 @@ module "carshub_backend_lb_logs" {
           Service = "logging.s3.amazonaws.com"
         }
         Action   = "s3:GetBucketAcl"
-        Resource = "arn:aws:s3:::carshub-backend-lb-logs-${var.env}-${var.region}"
+        Resource = "arn:aws:s3:::${local.backend_lb_logs_bucket_name}"
       },
       {
         Sid    = "AWSELBAccountWrite"
@@ -164,15 +164,15 @@ module "carshub_backend_lb_logs" {
           AWS = "arn:aws:iam::${data.aws_elb_service_account.main.id}:root"
         }
         Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::carshub-backend-lb-logs-${var.env}-${var.region}/*"
+        Resource = "arn:aws:s3:::${local.backend_lb_logs_bucket_name}/*"
       }
     ]
   })
   cors               = []
   versioning_enabled = "Enabled"
-  force_destroy      = false
+  force_destroy      = true
   tags = {
-    Name        = "carshub-backend-lb-logs-${var.env}-${var.region}"
+    Name        = local.backend_lb_logs_bucket_name
     Environment = var.env
     Project     = var.project
   }

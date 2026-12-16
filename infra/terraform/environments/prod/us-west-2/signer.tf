@@ -3,13 +3,13 @@
 # -----------------------------------------------------------------------------------------
 module "carshub_media_update_function_code_signed" {
   source             = "../../../modules/s3"
-  bucket_name        = "carshub-media-update-function-code-signed${var.env}-${var.region}"
+  bucket_name        = local.lambda_code_signed_bucket_name
   versioning_enabled = "Enabled"
   force_destroy      = false
   bucket_policy      = ""
   cors               = []
   tags = {
-    Name        = "carshub-media-update-function-code-signed${var.env}-${var.region}"
+    Name        = local.lambda_code_signed_bucket_name
     Environment = var.env
     Project     = var.project
   }

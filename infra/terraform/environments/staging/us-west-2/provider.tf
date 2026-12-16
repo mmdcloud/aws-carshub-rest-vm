@@ -9,12 +9,12 @@ terraform {
       version = "~> 4.0"
     }
   }
-  backend "s3" {
-    bucket         = "carshubuswest2tfstate"
-    key            = "staging/us-west-2/terraform.tfstate"
-    region         = "us-west-2"
-    dynamodb_table = "carshub-terraform-state-staging-uswest2"
-  }
+  # backend "s3" {
+  #   bucket         = "carshubuseast1tfstate"
+  #   key            = "prod/us-east-1/terraform.tfstate"
+  #   region         = "us-east-1"
+  #   dynamodb_table = "carshub-terraform-state-prod-useast1"
+  # }
 }
 
 # Configure the AWS Provider

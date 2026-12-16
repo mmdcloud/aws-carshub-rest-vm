@@ -27,3 +27,11 @@ data "aws_ami" "ubuntu" {
 resource "random_id" "id" {
   byte_length = 8
 }
+
+locals {
+  media_bucket_name              = "carshub-media-bucket-${var.env}-${var.region}-${random_id.id.hex}"
+  lambda_code_bucket_name        = "carshub-media-code-${var.env}-${var.region}-${random_id.id.hex}"
+  lambda_code_signed_bucket_name = "carshub-media-code-signed-${var.env}-${var.region}-${random_id.id.hex}"
+  frontend_lb_logs_bucket_name   = "carshub-frontend-lb-logs-${var.env}-${var.region}-${random_id.id.hex}"
+  backend_lb_logs_bucket_name    = "carshub-backend-lb-logs-${var.env}-${var.region}-${random_id.id.hex}"
+}
